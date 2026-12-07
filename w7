@@ -1,0 +1,65 @@
+const SHEET_NAME = 'TelepathyData';
+// 處理前端抓取遊戲狀態 (GET) - 根據 ?room= 參數抓取對應房間
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  var room = e.parameter.room || "default";
+ 
+  var data = sheet.getDataRange().getValues();
+  var roomData = { status: "setup", question: "", answers: {} };
+ 
+  // 尋找對應的房號 (Column A 是房號, B 是狀態, C 是題目, D 是答案)
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0] == room) {
+      roomData.status = data[i][1] || "setup";
+      roomData.question = data[i][2] || "";
+      roomData.answers = data[i][3] ? JSON.parse(data[i][3]) : {};
+      break;
+    }
+  }
+ 
+  return ContentService.createTextOutput(JSON.stringify(roomData))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+// 處理前端更新遊戲狀態或送出答案 (POST) - 根據傳入的 room 參數更新
+function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  var req = JSON.parse(e.postData.contents);
+  var room = req.room || "default";
+ 
+  var data = sheet.getDataRange().getValues();
+  var rowIndex = -1;
+ 
+  // 尋找房間在哪一列
+  for (var i = 1; i < data.length; i++) {
+    if (data[i][0] == room) {
+      rowIndex = i + 1;
+      break;
+    }
+  }
+ 
+  // 如果房間不存在，建立新房間
+  if (rowIndex === -1) {
+    sheet.appendRow([room, "setup", "", "{}"]);
+    rowIndex = sheet.getLastRow();
+  }
+ 
+  var currentAnswersStr = sheet.getRange(rowIndex, 4).getValue();
+  var currentAnswers = currentAnswersStr ? JSON.parse(currentAnswersStr) : {};
+ 
+  if (req.action === "reset") {
+    sheet.getRange(rowIndex, 2).setValue("setup");
+    sheet.getRange(rowIndex, 3).setValue("");
+    sheet.getRange(rowIndex, 4).setValue("{}");
+  } else if (req.action === "set_question") {
+    sheet.getRange(rowIndex, 2).setValue("playing");
+    sheet.getRange(rowIndex, 3).setValue(req.question);
+    sheet.getRange(rowIndex, 4).setValue("{}");
+  } else if (req.action === "submit_answer") {
+    currentAnswers[req.playerName] = req.answer;
+    sheet.getRange(rowIndex, 4).setValue(JSON.stringify(currentAnswers));
+  } else if (req.action === "reveal") {
+    sheet.getRange(rowIndex, 2).setValue("revealed");
+  }
+  return ContentService.createTextOutput(JSON.stringify({"success": true}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
