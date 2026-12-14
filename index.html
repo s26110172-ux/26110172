@@ -1,1167 +1,713 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>美食接接樂：主廚大作戰</title>
-  
-  <!-- 載入可愛的 Google Fonts 字型（延續你原本的字型設定） -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
-  
-  <style>
-    /* CSS 變數設定：完全延續「今天吃什麼？」的溫暖橘黃色系 */
-    :root {
-      --bg-gradient: linear-gradient(135deg, #FFF8E1 0%, #FFE082 50%, #FFB74D 100%);
-      --primary-orange: #FF6F00;
-      --secondary-orange: #FF8F00;
-      --accent-yellow: #FFD54F;
-      --button-bg: linear-gradient(180deg, #FFB300 0%, #FF8F00 100%);
-      --button-hover: linear-gradient(180deg, #FFC107 0%, #FFA000 100%);
-      --map-btn-bg: linear-gradient(180deg, #FF5722 0%, #E64A19 100%);
-      --map-btn-hover: linear-gradient(180deg, #FF7043 0%, #F4511E 100%);
-      --text-color: #4E342E;
-      --card-bg: rgba(255, 255, 255, 0.95);
-      --shadow: 0 16px 36px rgba(230, 74, 25, 0.2);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>個人作品集入口網站 | Portfolio Entry</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================
+           1. CSS 變數與基礎重置
+           ========================================== */
+        :root {
+            --bg-deep: #050b14;
+            --bg-card: rgba(14, 28, 54, 0.7);
+            --primary-blue: #00d2ff;
+            --secondary-blue: #0066ff;
+            --accent-blue: #3a88ff;
+            --glow-blue: rgba(0, 210, 255, 0.5);
+            --locked-bg: rgba(255, 255, 255, 0.04);
+            --locked-border: rgba(255, 255, 255, 0.12);
+            --locked-text: #60728f;
+            --text-light: #f0f6ff;
+            --text-muted: #8ab4f8;
+            --font-main: 'Noto Sans TC', sans-serif;
+            --font-tech: 'Orbitron', sans-serif;
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
 
-    body {
-      font-family: 'M PLUS Rounded 1c', 'Noto Sans TC', sans-serif;
-      background: var(--bg-gradient);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: var(--text-color);
-      padding: 14px;
-      position: relative;
-      overflow: hidden;
-    }
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
 
-    /* 背景裝飾氣泡（延續你原本的設計） */
-    .bg-decoration {
-      position: fixed;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.35);
-      z-index: 0;
-      animation: float 8s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
+        /* 背景流動光暈與科技網格 */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: 
+                linear-gradient(rgba(0, 102, 255, 0.07) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 102, 255, 0.07) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            pointer-events: none;
+        }
 
-    .circle-1 { width: 180px; height: 180px; top: 5%; left: 5%; }
-    .circle-2 { width: 220px; height: 220px; bottom: 8%; right: 5%; animation-delay: -4s; }
-    .circle-3 { width: 100px; height: 100px; top: 60%; left: 8%; animation-delay: -2s; }
+        .bg-glow-1, .bg-glow-2 {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
 
-    @keyframes float {
-      0% { transform: translateY(0) rotate(0deg); }
-      100% { transform: translateY(-25px) rotate(12deg); }
-    }
+        .bg-glow-1 {
+            top: -10%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, var(--secondary-blue), transparent 70%);
+        }
 
-    /* 主要卡片內容 */
-    .container {
-      position: relative;
-      z-index: 1;
-      background: var(--card-bg);
-      border: 5px solid #FFE082;
-      border-radius: 36px;
-      padding: 20px 20px 22px;
-      width: 100%;
-      max-width: 460px;
-      text-align: center;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
-    }
+        .bg-glow-2 {
+            bottom: -10%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, var(--primary-blue), transparent 70%);
+        }
 
-    /* 遊戲頂部標題與狀態列 */
-    .header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
+        /* ==========================================
+           2. 主要容器與個人資訊卡 (Profile)
+           ========================================== */
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
 
-    h1.game-title {
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: var(--primary-orange);
-      text-shadow: 2px 2px 0px #FFF, 3px 3px 0px rgba(255, 111, 0, 0.15);
-      letter-spacing: 0.5px;
-    }
+        .profile-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 210, 255, 0.25);
+            border-radius: 24px;
+            padding: 35px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 
+                        inset 0 0 20px rgba(0, 210, 255, 0.1);
+            position: relative;
+            max-width: 500px;
+            width: 100%;
+            transition: transform 0.3s ease;
+        }
 
-    .sound-btn {
-      background: #FFF8E1;
-      border: 2px solid #FFE082;
-      border-radius: 50%;
-      width: 36px;
-      height: 36px;
-      font-size: 1.1rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
-      transition: transform 0.15s;
-    }
+        .profile-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 210, 255, 0.5);
+        }
 
-    .sound-btn:active {
-      transform: translateY(2px);
-    }
+        /* 大頭貼與發光環 */
+        .avatar-wrapper {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin-bottom: 20px;
+        }
 
-    /* 分數、愛心、時間狀態列 */
-    .hud-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #FFF8E1;
-      border: 2px solid #FFE082;
-      border-radius: 20px;
-      padding: 8px 14px;
-      margin-bottom: 12px;
-      font-weight: 800;
-      font-size: 0.95rem;
-    }
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-blue);
+            box-shadow: 0 0 25px var(--glow-blue);
+            position: relative;
+            z-index: 2;
+        }
 
-    .hud-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
+        .avatar-ring {
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border-radius: 50%;
+            border: 2px dashed var(--primary-blue);
+            animation: rotateRing 20s linear infinite;
+            opacity: 0.7;
+        }
 
-    .hud-score {
-      color: var(--primary-orange);
-      font-size: 1.05rem;
-      font-weight: 900;
-    }
+        @keyframes rotateRing {
+            100% { transform: rotate(360deg); }
+        }
 
-    /* 今日指定目標訂單欄 */
-    .order-banner {
-      background: linear-gradient(90deg, #FFF3E0 0%, #FFE0B2 100%);
-      border: 3px solid #FFB74D;
-      border-radius: 22px;
-      padding: 8px 14px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 10px rgba(255, 143, 0, 0.12);
-    }
+        .user-name {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--primary-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
 
-    .order-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: left;
-    }
+        .user-title {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            font-family: var(--font-tech);
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
 
-    .order-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      object-fit: cover;
-      border: 2px solid #FF8F00;
-      background: #FFF;
-      flex-shrink: 0;
-    }
+        /* 遊戲化經驗條 (EXP) */
+        .exp-bar-container {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            padding: 4px;
+            border: 1px solid rgba(0, 210, 255, 0.2);
+            position: relative;
+        }
 
-    .order-info-label {
-      font-size: 0.75rem;
-      font-weight: 800;
-      color: #E65100;
-    }
+        .exp-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: var(--font-tech);
+            margin-bottom: 6px;
+            padding: 0 4px;
+        }
 
-    .order-info-name {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: #4E342E;
-    }
+        .exp-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            overflow: hidden;
+        }
 
-    .order-progress {
-      background: #FF6F00;
-      color: #FFF;
-      font-weight: 900;
-      font-size: 0.95rem;
-      padding: 5px 12px;
-      border-radius: 50px;
-      white-space: nowrap;
-      box-shadow: 0 3px 0 #E65100;
-    }
+        .exp-bar-fill {
+            height: 100%;
+            width: 37.5%; /* 6 / 16 關卡進度 (37.5%) */
+            background: linear-gradient(90deg, var(--secondary-blue), var(--primary-blue));
+            border-radius: 6px;
+            box-shadow: 0 0 10px var(--primary-blue);
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
 
-    /* 遊戲舞台畫布區（延續 .food-card 圓角外框風格） */
-    .arena-wrapper {
-      width: 100%;
-      height: 360px;
-      border-radius: 24px;
-      overflow: hidden;
-      margin-bottom: 14px;
-      background: linear-gradient(180deg, #FFFDF7 0%, #FFF3E0 100%);
-      border: 3px solid #FFE082;
-      position: relative;
-      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.06);
-      touch-action: none;
-    }
+        /* ==========================================
+           3. 關卡按鈕網格區域 (Grid)
+           ========================================== */
+        .grid-section-title {
+            align-self: flex-start;
+            font-family: var(--font-tech);
+            font-size: 1.1rem;
+            color: var(--primary-blue);
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: -20px;
+        }
 
-    canvas#gameCanvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
+        .grid-section-title::after {
+            content: '';
+            flex-grow: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 210, 255, 0.4), transparent);
+        }
 
-    /* 特殊道具狀態提示條 */
-    .buff-indicator {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 6px;
-      z-index: 3;
-      pointer-events: none;
-    }
+        .stage-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
 
-    .buff-pill {
-      background: rgba(255, 111, 0, 0.92);
-      color: #FFF;
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 4px 10px;
-      border-radius: 50px;
-      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
-      animation: bouncyPop 0.4s ease forwards;
-    }
+        /* 按鈕基本樣式 */
+        .stage-btn {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 130px;
+            padding: 18px;
+            border-radius: 16px;
+            text-decoration: none;
+            color: var(--text-light);
+            transition: all 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+        }
 
-    /* 開始與結束覆蓋層 */
-    .overlay-screen {
-      position: absolute;
-      inset: 0;
-      background: rgba(255, 252, 242, 0.93);
-      backdrop-filter: blur(4px);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      z-index: 5;
-      transition: opacity 0.25s ease;
-    }
+        /* === 已解鎖狀態 (Unlocked) === */
+        .stage-btn.unlocked {
+            background: linear-gradient(145deg, rgba(14, 38, 77, 0.8), rgba(6, 18, 38, 0.9));
+            border: 1px solid rgba(0, 210, 255, 0.4);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+        }
 
-    .overlay-screen.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+        .stage-btn.unlocked::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 210, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
 
-    .overlay-emoji {
-      font-size: 3.2rem;
-      margin-bottom: 6px;
-    }
+        /* 解鎖按鈕懸停動畫 (Hover Effect) */
+        .stage-btn.unlocked:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: var(--primary-blue);
+            box-shadow: 0 15px 30px rgba(0, 102, 255, 0.35),
+                        0 0 20px rgba(0, 210, 255, 0.4);
+        }
 
-    .overlay-title {
-      font-size: 1.65rem;
-      font-weight: 900;
-      color: var(--primary-orange);
-      text-shadow: 2px 2px 0 #FFF;
-      margin-bottom: 8px;
-    }
+        .stage-btn.unlocked:hover::before {
+            left: 100%;
+        }
 
-    .overlay-desc {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #5D4037;
-      line-height: 1.55;
-      margin-bottom: 14px;
-    }
+        .stage-btn.unlocked:hover .btn-badge {
+            background: var(--primary-blue);
+            color: #000;
+            box-shadow: 0 0 10px var(--primary-blue);
+        }
 
-    .result-card {
-      background: #FFF8E1;
-      border: 2px solid #FFE082;
-      border-radius: 18px;
-      padding: 10px 16px;
-      width: 100%;
-      margin-bottom: 14px;
-      font-size: 0.92rem;
-      font-weight: 800;
-    }
+        .stage-btn.unlocked:hover .btn-arrow {
+            transform: translateX(5px);
+            color: var(--primary-blue);
+        }
 
-    .result-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 3px 0;
-    }
+        /* === 未解鎖狀態 (Locked) === */
+        .stage-btn.locked {
+            background: var(--locked-bg);
+            border: 1px solid var(--locked-border);
+            color: var(--locked-text);
+            cursor: not-allowed;
+            backdrop-filter: blur(4px);
+        }
 
-    /* 延續你原本的 Q 彈跳出動畫 */
-    .bounce-pop {
-      animation: bouncyPop 0.65s cubic-bezier(0.68, -0.6, 0.32, 1.6) forwards;
-    }
+        .stage-btn.locked:hover {
+            border-color: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.06);
+        }
 
-    @keyframes bouncyPop {
-      0% { opacity: 0; transform: scale(0.25) rotate(-10deg); }
-      50% { transform: scale(1.2) rotate(5deg); }
-      75% { transform: scale(0.94) rotate(-2deg); }
-      100% { opacity: 1; transform: scale(1) rotate(0deg); }
-    }
+        /* 點擊未解鎖時的搖晃動畫 */
+        .stage-btn.shake {
+            animation: shakeAnim 0.4s ease-in-out;
+            border-color: #ff4757 !important;
+        }
 
-    /* 畫面震動效果（接到炸彈時觸發） */
-    .shake {
-      animation: shakeAnim 0.4s ease;
-    }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
 
-    @keyframes shakeAnim {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
-    }
+        /* 內部元件樣式 */
+        .btn-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
-    /* 按鈕群組（延續你原本的 3D 立體按鈕樣式） */
-    .btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
-    }
+        .btn-badge {
+            font-family: var(--font-tech);
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+        }
 
-    .btn {
-      width: 100%;
-      padding: 13px 18px;
-      font-size: 1.15rem;
-      font-weight: 900;
-      border: none;
-      border-radius: 50px;
-      cursor: pointer;
-      transition: all 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      box-shadow: 0 5px 0px rgba(0, 0, 0, 0.13);
-      font-family: inherit;
-    }
+        .stage-btn.unlocked .btn-badge {
+            background: rgba(0, 210, 255, 0.15);
+            color: var(--primary-blue);
+            border: 1px solid rgba(0, 210, 255, 0.3);
+        }
 
-    .btn-pick {
-      background: var(--button-bg);
-      color: #3E2723;
-      border: 3px solid #FF6F00;
-    }
+        .btn-status-icon {
+            font-size: 1.1rem;
+        }
 
-    .btn-pick:hover {
-      background: var(--button-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 7px 0px rgba(0, 0, 0, 0.13);
-    }
+        .btn-title {
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
 
-    .btn-pick:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0px rgba(0, 0, 0, 0.13);
-    }
+        .stage-btn.unlocked .btn-title {
+            color: var(--text-light);
+        }
 
-    .btn-go {
-      background: var(--map-btn-bg);
-      color: #FFFFFF;
-      border: 3px solid #BF360C;
-    }
+        .btn-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            font-size: 0.85rem;
+        }
 
-    .btn-go:hover {
-      background: var(--map-btn-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 7px 0px rgba(0, 0, 0, 0.15);
-    }
+        .btn-arrow {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
 
-    .btn-go:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0px rgba(0, 0, 0, 0.15);
-    }
+        /* ==========================================
+           4. 鎖定提示浮層 Notification
+           ========================================== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid #ff4757;
+            color: #ff6b81;
+            padding: 12px 24px;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.3);
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            pointer-events: none;
+        }
 
-    .control-hint {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #8D6E63;
-    }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
 
-    @media (max-height: 700px) {
-      .arena-wrapper { height: 300px; }
-      .container { padding: 14px 16px; }
-    }
-  </style>
+        /* ==========================================
+           5. 響應式排版 (Responsive RWD)
+           ========================================== */
+        @media (max-width: 992px) {
+            .stage-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stage-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 14px;
+            }
+            .stage-btn {
+                height: 120px;
+                padding: 14px;
+            }
+            .profile-card {
+                padding: 25px;
+            }
+            .user-name {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stage-grid {
+                grid-template-columns: repeat(1, 1fr);
+            }
+            body {
+                padding: 20px 15px;
+            }
+        }
+    </style>
 </head>
 <body>
-  <!-- 背景裝飾氣泡 -->
-  <div class="bg-decoration circle-1"></div>
-  <div class="bg-decoration circle-2"></div>
-  <div class="bg-decoration circle-3"></div>
 
-  <!-- 主要卡片內容 -->
-  <main class="container" id="mainCard">
-    <div class="header-row">
-      <h1 class="game-title">🍳 美食接接樂</h1>
-      <button id="soundToggle" class="sound-btn" title="切換音效">🔊</button>
+    <!-- 背景視覺效果 -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="container">
+
+        <!-- 個人資訊卡片 (Profile) -->
+        <div class="profile-card">
+            <div class="avatar-wrapper">
+                <div class="avatar-ring"></div>
+                <img src="https://i.postimg.cc/jS7bXrJK/a0ed2e5ff020707e2931.jpg" alt="大頭貼" class="avatar-img">
+            </div>
+            
+            <h1 class="user-name">紅絨</h1>
+            <p class="user-title">WEB DEVELOPMENT PORTFOLIO</p>
+
+            <!-- 闖關經驗條 -->
+            <div class="exp-bar-container">
+                <div class="exp-info">
+                    <span>STAGE PROGRESS</span>
+                    <span>6 / 16 CLEARED</span>
+                </div>
+                <div class="exp-bar-bg">
+                    <div class="exp-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 關卡選單標題 -->
+        <div class="grid-section-title">
+            <span>SELECT MISSION STAGE</span>
+        </div>
+
+        <!-- 16 個關卡按鈕區塊 -->
+        <div class="stage-grid">
+
+            <!-- 按鈕 1：已解鎖 -->
+            <a href="w1/index.html" class="stage-btn unlocked">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 01</span>
+                    <span class="btn-status-icon">🚀</span>
+                </div>
+                <div class="btn-title">Week 1 - 數位名片</div>
+                <div class="btn-footer">
+                    <span class="btn-arrow">START →</span>
+                </div>
+            </a>
+
+            <!-- 按鈕 2：已解鎖 -->
+            <a href="w2/index.html" class="stage-btn unlocked">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 02</span>
+                    <span class="btn-status-icon">🍔</span>
+                </div>
+                <div class="btn-title">Week 2 - 今天吃甚麼?</div>
+                <div class="btn-footer">
+                    <span class="btn-arrow">START →</span>
+                </div>
+            </a>
+
+            <!-- 按鈕 3：已解鎖 -->
+            <a href="w3/index.html" class="stage-btn unlocked">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 03</span>
+                    <span class="btn-status-icon">💻</span>
+                </div>
+                <div class="btn-title">Week 3 - 作業任務 3</div>
+                <div class="btn-footer">
+                    <span class="btn-arrow">START →</span>
+                </div>
+            </a>
+
+            <!-- 按鈕 4：已解鎖 -->
+            <a href="w4/index.html" class="stage-btn unlocked">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 04</span>
+                    <span class="btn-status-icon">⚡</span>
+                </div>
+                <div class="btn-title">Week 4 - 作業任務 4</div>
+                <div class="btn-footer">
+                    <span class="btn-arrow">START →</span>
+                </div>
+            </a>
+
+            <!-- 按鈕 5：已解鎖 -->
+            <a href="w5/index.html" class="stage-btn unlocked">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 05</span>
+                    <span class="btn-status-icon">🔥</span>
+                </div>
+                <div class="btn-title">Week 5 - 作業任務 5</div>
+                <div class="btn-footer">
+                    <span class="btn-arrow">START →</span>
+                </div>
+            </a>
+
+            <!-- 按鈕 6：未解鎖狀態 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 06</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- 按鈕 7：未解鎖狀態 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 07</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- 按鈕 8：已解鎖 -->
+            <a href="w8/index.html" class="stage-btn unlocked">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 08</span>
+                    <span class="btn-status-icon">🌟</span>
+                </div>
+                <div class="btn-title">Week 8 - 作業任務 8</div>
+                <div class="btn-footer">
+                    <span class="btn-arrow">START →</span>
+                </div>
+            </a>
+
+            <!-- 按鈕 9 ~ 16：未解鎖狀態 -->
+            <!-- Week 09 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 09</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- Week 10 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 10</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- Week 11 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 11</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- Week 12 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 12</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- Week 13 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 13</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- Week 14 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 14</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- Week 15 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 15</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+            <!-- Week 16 -->
+            <a href="javascript:void(0)" class="stage-btn locked" onclick="triggerLockedEffect(this)">
+                <div class="btn-top">
+                    <span class="btn-badge">WEEK 16</span>
+                    <span class="btn-status-icon">🔒</span>
+                </div>
+                <div class="btn-title">未解鎖任務</div>
+                <div class="btn-footer">
+                    <span>LOCKED</span>
+                </div>
+            </a>
+
+        </div>
     </div>
 
-    <!-- 分數 / 生命 / 時間 -->
-    <div class="hud-bar">
-      <div class="hud-item">分數：<span id="scoreVal" class="hud-score">0</span></div>
-      <div class="hud-item" id="heartsVal">❤️❤️❤️</div>
-      <div class="hud-item">⏱️ <span id="timeVal">45</span>s</div>
+    <!-- 鎖定提示浮窗 -->
+    <div id="toast" class="toast">
+        <span>⚠️ 該關卡尚未解鎖，請先完成前置任務！</span>
     </div>
 
-    <!-- 今日指定目標訂單 -->
-    <div class="order-banner" id="orderBanner">
-      <div class="order-left">
-        <img id="orderImg" class="order-thumb" src="https://images.unsplash.com/photo-1509440159596-0249088772ff?w=200&auto=format&fit=crop" alt="目標美食" onerror="this.style.display='none'">
-        <div>
-          <div class="order-info-label">📋 顧客指定加分餐</div>
-          <div class="order-info-name" id="orderName">麵包</div>
-        </div>
-      </div>
-      <div class="order-progress" id="orderProgress">0 / 3</div>
-    </div>
+    <!-- JS 互動效果腳本 -->
+    <script>
+        let toastTimeout;
 
-    <!-- 遊戲畫布區 -->
-    <div class="arena-wrapper" id="arenaWrapper">
-      <div class="buff-indicator" id="buffIndicator"></div>
-      <canvas id="gameCanvas"></canvas>
+        function triggerLockedEffect(element) {
+            // 觸發抖動效果
+            element.classList.remove('shake');
+            // 強制重繪
+            void element.offsetWidth;
+            element.classList.add('shake');
 
-      <!-- 開始畫面 -->
-      <div class="overlay-screen" id="startOverlay">
-        <div class="overlay-emoji bounce-pop">👨‍🍳🍽️</div>
-        <h2 class="overlay-title bounce-pop">主廚接餐大作戰！</h2>
-        <p class="overlay-desc">
-          左右移動餐盤接住掉落的美食！<br>
-          接滿 <strong>指定加分餐</strong> 可獲得大量獎勵分，<br>
-          小心避開 <strong>💣 黑暗料理</strong> 與 <strong>🌶️ 地獄辣</strong>！
-        </p>
-        <div class="btn-group">
-          <button id="startBtn" class="btn btn-pick">🎮 開始接餐挑戰</button>
-        </div>
-      </div>
+            // 顯示 Toast 提示
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
 
-      <!-- 結束畫面 -->
-      <div class="overlay-screen hidden" id="gameOverOverlay">
-        <div class="overlay-emoji" id="endEmoji">🏆</div>
-        <h2 class="overlay-title bounce-pop" id="endTitle">營業結束！</h2>
-        <div class="result-card">
-          <div class="result-row"><span>最終得分：</span><span id="finalScore" style="color:#FF6F00;">0 分</span></div>
-          <div class="result-row"><span>最高連擊：</span><span id="finalCombo">0 連擊</span></div>
-          <div class="result-row"><span>今日最愛美食：</span><span id="favFoodName">麵包</span></div>
-        </div>
-        <div class="btn-group">
-          <button id="restartBtn" class="btn btn-pick">🔄 再玩一次</button>
-          <a id="mapBtn" class="btn btn-go" target="_blank" rel="noopener noreferrer">
-            📍 馬上出發吃美食
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <div class="control-hint">👈 滑鼠移動、手指拖曳 或 鍵盤 ← → 控制餐盤 👉</div>
-  </main>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      // 保留你原本題目中的 5 道核心美食，並加上可愛圖示與計數
-      const foodList = [
-        {
-          name: '麵包',
-          emoji: '🥖',
-          image: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=300&auto=format&fit=crop'
-        },
-        {
-          name: '河粉',
-          emoji: '🍜',
-          image: 'https://images.unsplash.com/photo-1582878826629-29b7ad1cdc43?w=300&auto=format&fit=crop'
-        },
-        {
-          name: '鐵板牛肉',
-          emoji: '🥩',
-          image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300&auto=format&fit=crop'
-        },
-        {
-          name: '越南烤肉米線',
-          emoji: '🥗',
-          image: 'https://images.unsplash.com/photo-1569058242253-92a9c755a0ec?w=300&auto=format&fit=crop'
-        },
-        {
-          name: '海鮮辣麵',
-          emoji: '🦐',
-          image: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=300&auto=format&fit=crop'
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
         }
-      ];
-
-      // 特殊道具與障礙物
-      const specialItems = [
-        { type: 'bomb', name: '黑暗料理', emoji: '💣' },
-        { type: 'chili', name: '地獄辣炸彈', emoji: '🌶️' },
-        { type: 'star', name: '雙倍星星', emoji: '⭐' },
-        { type: 'magnet', name: '美食磁鐵', emoji: '🧲' }
-      ];
-
-      // DOM 元素
-      const mainCard = document.getElementById('mainCard');
-      const arenaWrapper = document.getElementById('arenaWrapper');
-      const canvas = document.getElementById('gameCanvas');
-      const ctx = canvas.getContext('2d');
-
-      const scoreVal = document.getElementById('scoreVal');
-      const heartsVal = document.getElementById('heartsVal');
-      const timeVal = document.getElementById('timeVal');
-      const orderBanner = document.getElementById('orderBanner');
-      const orderImg = document.getElementById('orderImg');
-      const orderName = document.getElementById('orderName');
-      const orderProgress = document.getElementById('orderProgress');
-      const buffIndicator = document.getElementById('buffIndicator');
-
-      const startOverlay = document.getElementById('startOverlay');
-      const gameOverOverlay = document.getElementById('gameOverOverlay');
-      const startBtn = document.getElementById('startBtn');
-      const restartBtn = document.getElementById('restartBtn');
-      const mapBtn = document.getElementById('mapBtn');
-      const soundToggle = document.getElementById('soundToggle');
-
-      const finalScore = document.getElementById('finalScore');
-      const finalCombo = document.getElementById('finalCombo');
-      const favFoodName = document.getElementById('favFoodName');
-      const endTitle = document.getElementById('endTitle');
-      const endEmoji = document.getElementById('endEmoji');
-
-      // 音效系統 (Web Audio API - 無需外部音檔)
-      let soundEnabled = true;
-      let audioCtx = null;
-
-      function playSound(type) {
-        if (!soundEnabled) return;
-        try {
-          if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          }
-          if (audioCtx.state === 'suspended') audioCtx.resume();
-
-          const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
-          if (type === 'catch') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(520, now);
-            osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
-            gain.gain.setValueAtTime(0.18, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.13);
-            osc.start(now);
-            osc.stop(now + 0.13);
-          } else if (type === 'orderComplete') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(523.25, now);
-            osc.frequency.setValueAtTime(659.25, now + 0.08);
-            osc.frequency.setValueAtTime(783.99, now + 0.16);
-            osc.frequency.setValueAtTime(1046.5, now + 0.24);
-            gain.gain.setValueAtTime(0.22, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
-            osc.start(now);
-            osc.stop(now + 0.38);
-          } else if (type === 'powerup') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(440, now);
-            osc.frequency.exponentialRampToValueAtTime(1180, now + 0.22);
-            gain.gain.setValueAtTime(0.2, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
-            osc.start(now);
-            osc.stop(now + 0.24);
-          } else if (type === 'hurt') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(190, now);
-            osc.frequency.linearRampToValueAtTime(95, now + 0.25);
-            gain.gain.setValueAtTime(0.22, now);
-            gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
-            osc.start(now);
-            osc.stop(now + 0.26);
-          }
-        } catch (e) {
-          // 忽略瀏覽器音訊限制錯誤
-        }
-      }
-
-      soundToggle.addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
-      });
-
-      // 遊戲狀態變數
-      let isPlaying = false;
-      let score = 0;
-      let hearts = 3;
-      let timeLeft = 45;
-      let combo = 0;
-      let maxCombo = 0;
-      let caughtCounts = {};
-
-      let targetFood = foodList[0];
-      let targetCaught = 0;
-      const targetGoal = 3;
-
-      let doublePointsTimer = 0;
-      let magnetTimer = 0;
-
-      let fallingItems = [];
-      let floatingTexts = [];
-      let particles = [];
-
-      let spawnTimer = 0;
-      let lastFrameTime = 0;
-      let secondTimer = 0;
-      let animationId = null;
-
-      // 玩家餐盤設定
-      const player = {
-        x: 0,
-        y: 0,
-        width: 84,
-        height: 26,
-        targetX: 0,
-        speed: 440
-      };
-
-      const keys = { left: false, right: false };
-
-      // 響應式調整畫布解析度
-      function resizeCanvas() {
-        const rect = arenaWrapper.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = rect.width * dpr;
-        canvas.height = rect.height * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        player.y = rect.height - 34;
-        if (!isPlaying) {
-          player.x = rect.width / 2;
-          player.targetX = rect.width / 2;
-        } else {
-          player.x = Math.max(player.width / 2, Math.min(rect.width - player.width / 2, player.x));
-          player.targetX = player.x;
-        }
-      }
-
-      window.addEventListener('resize', resizeCanvas);
-      resizeCanvas();
-
-      // 挑選新的指定訂單
-      function pickNewOrder() {
-        const available = foodList.filter(f => f.name !== targetFood.name);
-        targetFood = available[Math.floor(Math.random() * available.length)];
-        targetCaught = 0;
-
-        orderImg.style.display = 'block';
-        orderImg.src = targetFood.image;
-        orderName.textContent = `${targetFood.emoji} ${targetFood.name}`;
-        updateOrderUI();
-
-        orderBanner.classList.remove('bounce-pop');
-        void orderBanner.offsetWidth;
-        orderBanner.classList.add('bounce-pop');
-      }
-
-      function updateOrderUI() {
-        orderProgress.textContent = `${targetCaught} / ${targetGoal}`;
-      }
-
-      function updateHUD() {
-        scoreVal.textContent = score;
-        timeVal.textContent = Math.max(0, Math.ceil(timeLeft));
-        heartsVal.textContent = '❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts));
-      }
-
-      function updateBuffUI() {
-        buffIndicator.innerHTML = '';
-        if (doublePointsTimer > 0) {
-          const pill = document.createElement('div');
-          pill.className = 'buff-pill';
-          pill.textContent = `⭐ 雙倍積分 ${Math.ceil(doublePointsTimer)}s`;
-          buffIndicator.appendChild(pill);
-        }
-        if (magnetTimer > 0) {
-          const pill = document.createElement('div');
-          pill.className = 'buff-pill';
-          pill.style.background = 'rgba(230, 74, 25, 0.92)';
-          pill.textContent = `🧲 美食磁鐵 ${Math.ceil(magnetTimer)}s`;
-          buffIndicator.appendChild(pill);
-        }
-      }
-
-      // 產生掉落物
-      function spawnItem() {
-        const rect = arenaWrapper.getBoundingClientRect();
-        const margin = 32;
-        const x = margin + Math.random() * (rect.width - margin * 2);
-        const speedBoost = (45 - timeLeft) * 2.5;
-        const baseSpeed = 145 + Math.random() * 85 + speedBoost;
-
-        const rand = Math.random();
-        if (rand < 0.22) {
-          // 障礙物（黑暗料理或地獄辣）
-          const hazard = Math.random() < 0.5 ? specialItems[0] : specialItems[1];
-          fallingItems.push({
-            x,
-            y: -25,
-            radius: 22,
-            vy: baseSpeed * 1.08,
-            rotation: 0,
-            rotSpeed: (Math.random() - 0.5) * 4,
-            kind: 'hazard',
-            name: hazard.name,
-            emoji: hazard.emoji
-          });
-        } else if (rand < 0.30) {
-          // 增益道具（星星或磁鐵）
-          const powerup = Math.random() < 0.55 ? specialItems[2] : specialItems[3];
-          fallingItems.push({
-            x,
-            y: -25,
-            radius: 22,
-            vy: baseSpeed * 0.95,
-            rotation: 0,
-            rotSpeed: (Math.random() - 0.5) * 3,
-            kind: powerup.type,
-            name: powerup.name,
-            emoji: powerup.emoji
-          });
-        } else {
-          // 正常美食（提高「指定目標餐」出現機率至 42%）
-          let chosen;
-          if (Math.random() < 0.42) {
-            chosen = targetFood;
-          } else {
-            chosen = foodList[Math.floor(Math.random() * foodList.length)];
-          }
-          fallingItems.push({
-            x,
-            y: -25,
-            radius: 24,
-            vy: baseSpeed,
-            rotation: (Math.random() - 0.5) * 0.4,
-            rotSpeed: (Math.random() - 0.5) * 2.2,
-            kind: 'food',
-            name: chosen.name,
-            emoji: chosen.emoji
-          });
-        }
-      }
-
-      function addFloatingText(x, y, text, color) {
-        floatingTexts.push({
-          x,
-          y,
-          text,
-          color,
-          alpha: 1,
-          vy: -55
-        });
-      }
-
-      function addParticles(x, y, color) {
-        for (let i = 0; i < 10; i++) {
-          const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.4;
-          const speed = 60 + Math.random() * 90;
-          particles.push({
-            x,
-            y,
-            vx: Math.cos(angle) * speed,
-            vy: Math.sin(angle) * speed,
-            radius: 3 + Math.random() * 4,
-            color,
-            alpha: 1
-          });
-        }
-      }
-
-      // 主遊戲迴圈
-      function gameLoop(timestamp) {
-        if (!isPlaying) return;
-
-        const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
-        lastFrameTime = timestamp;
-
-        update(dt);
-        draw();
-
-        animationId = requestAnimationFrame(gameLoop);
-      }
-
-      function update(dt) {
-        const rect = arenaWrapper.getBoundingClientRect();
-
-        // 倒數計時
-        timeLeft -= dt;
-        secondTimer += dt;
-        if (secondTimer >= 0.25) {
-          secondTimer = 0;
-          updateHUD();
-        }
-
-        if (timeLeft <= 0) {
-          timeLeft = 0;
-          updateHUD();
-          endGame('⏰ 時間到！主廚辛苦了！', '🎉');
-          return;
-        }
-
-        // 特殊效果倒數
-        if (doublePointsTimer > 0) {
-          doublePointsTimer = Math.max(0, doublePointsTimer - dt);
-        }
-        if (magnetTimer > 0) {
-          magnetTimer = Math.max(0, magnetTimer - dt);
-        }
-        updateBuffUI();
-
-        // 鍵盤控制移動
-        if (keys.left) player.targetX -= player.speed * dt;
-        if (keys.right) player.targetX += player.speed * dt;
-
-        const halfW = player.width / 2;
-        player.targetX = Math.max(halfW + 6, Math.min(rect.width - halfW - 6, player.targetX));
-        player.x += (player.targetX - player.x) * Math.min(1, dt * 18);
-
-        // 生成掉落物
-        spawnTimer -= dt;
-        if (spawnTimer <= 0) {
-          spawnItem();
-          spawnTimer = Math.max(0.45, 0.95 - (45 - timeLeft) * 0.01);
-        }
-
-        // 更新掉落物位置與碰撞檢測
-        for (let i = fallingItems.length - 1; i >= 0; i--) {
-          const item = fallingItems[i];
-          item.y += item.vy * dt;
-          item.rotation += item.rotSpeed * dt;
-
-          // 磁鐵效果：吸引美食靠近餐盤
-          if (magnetTimer > 0 && item.kind === 'food' && item.y > 40) {
-            const dx = player.x - item.x;
-            const dy = player.y - item.y;
-            const dist = Math.hypot(dx, dy);
-            if (dist < 190 && dist > 1) {
-              item.x += (dx / dist) * 240 * dt;
-              item.y += (dy / dist) * 90 * dt;
-            }
-          }
-
-          // 檢查是否被餐盤接住
-          const hitX = Math.abs(item.x - player.x) < (halfW + item.radius * 0.65);
-          const hitY = Math.abs(item.y - player.y) < (player.height / 2 + item.radius * 0.7);
-
-          if (hitX && hitY) {
-            handleCatch(item);
-            fallingItems.splice(i, 1);
-            continue;
-          }
-
-          // 掉出底部邊界
-          if (item.y - item.radius > rect.height) {
-            if (item.kind === 'food' && item.name === targetFood.name) {
-              combo = 0;
-            }
-            fallingItems.splice(i, 1);
-          }
-        }
-
-        // 更新漂浮文字
-        for (let i = floatingTexts.length - 1; i >= 0; i--) {
-          const ft = floatingTexts[i];
-          ft.y += ft.vy * dt;
-          ft.alpha -= dt * 1.15;
-          if (ft.alpha <= 0) floatingTexts.splice(i, 1);
-        }
-
-        // 更新粒子特效
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i];
-          p.x += p.vx * dt;
-          p.y += p.vy * dt;
-          p.vy += 220 * dt;
-          p.alpha -= dt * 1.6;
-          if (p.alpha <= 0) particles.splice(i, 1);
-        }
-      }
-
-      function handleCatch(item) {
-        const multiplier = doublePointsTimer > 0 ? 2 : 1;
-
-        if (item.kind === 'food') {
-          combo++;
-          if (combo > maxCombo) maxCombo = combo;
-          caughtCounts[item.name] = (caughtCounts[item.name] || 0) + 1;
-
-          const isTarget = item.name === targetFood.name;
-          const basePts = isTarget ? 25 : 10;
-          const comboBonus = Math.min(20, (combo - 1) * 2);
-          const earned = (basePts + comboBonus) * multiplier;
-          score += earned;
-
-          if (isTarget) {
-            targetCaught++;
-            updateOrderUI();
-            addParticles(item.x, player.y - 10, '#FF6F00');
-            addFloatingText(item.x, player.y - 24, `目標 +${earned}!`, '#FF6F00');
-
-            if (targetCaught >= targetGoal) {
-              const orderBonus = 100 * multiplier;
-              score += orderBonus;
-              playSound('orderComplete');
-              addParticles(player.x, player.y - 18, '#FFD54F');
-              addFloatingText(player.x, player.y - 46, `🎉 訂單完成 +${orderBonus}!`, '#E65100');
-              pickNewOrder();
-            } else {
-              playSound('catch');
-            }
-          } else {
-            playSound('catch');
-            addParticles(item.x, player.y - 10, '#FFB74D');
-            addFloatingText(item.x, player.y - 24, `+${earned}`, '#5D4037');
-          }
-          updateHUD();
-        } else if (item.kind === 'star') {
-          doublePointsTimer = 8;
-          score += 30;
-          playSound('powerup');
-          addParticles(item.x, player.y - 12, '#FFD54F');
-          addFloatingText(item.x, player.y - 28, '⭐ 雙倍積分 8秒!', '#F57F17');
-          updateHUD();
-        } else if (item.kind === 'magnet') {
-          magnetTimer = 8;
-          score += 30;
-          playSound('powerup');
-          addParticles(item.x, player.y - 12, '#FF7043');
-          addFloatingText(item.x, player.y - 28, '🧲 美食磁鐵 8秒!', '#D84315');
-          updateHUD();
-        } else if (item.kind === 'hazard') {
-          hearts--;
-          combo = 0;
-          playSound('hurt');
-          addParticles(item.x, player.y - 10, '#D32F2F');
-          addFloatingText(item.x, player.y - 28, `💥 接到${item.name}! -1❤️`, '#D32F2F');
-          updateHUD();
-
-          mainCard.classList.remove('shake');
-          void mainCard.offsetWidth;
-          mainCard.classList.add('shake');
-
-          if (hearts <= 0) {
-            endGame('💥 廚房冒煙啦！愛心歸零', '😵');
-          }
-        }
-      }
-
-      // 繪製遊戲畫面
-      function draw() {
-        const rect = arenaWrapper.getBoundingClientRect();
-        ctx.clearRect(0, 0, rect.width, rect.height);
-
-        // 繪製餐桌背景裝飾線
-        ctx.fillStyle = 'rgba(255, 224, 130, 0.25)';
-        ctx.fillRect(0, rect.height - 26, rect.width, 26);
-
-        // 繪製磁鐵光環
-        if (magnetTimer > 0) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(player.x, player.y, 56, Math.PI, 0);
-          ctx.strokeStyle = 'rgba(255, 111, 0, 0.35)';
-          ctx.lineWidth = 4;
-          ctx.setLineDash([6, 6]);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 繪製可愛金色主廚餐盤
-        ctx.save();
-        ctx.translate(player.x, player.y);
-
-        // 餐盤陰影
-        ctx.fillStyle = 'rgba(78, 52, 46, 0.16)';
-        ctx.beginPath();
-        ctx.ellipse(0, 12, player.width * 0.48, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 餐盤底座
-        const plateGrad = ctx.createLinearGradient(0, -10, 0, 12);
-        plateGrad.addColorStop(0, doublePointsTimer > 0 ? '#FFF59D' : '#FFFFFF');
-        plateGrad.addColorStop(1, doublePointsTimer > 0 ? '#FFD54F' : '#FFE082');
-
-        ctx.fillStyle = plateGrad;
-        ctx.strokeStyle = '#FF6F00';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(-player.width / 2, -8, player.width, 18, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        // 餐盤內圈裝飾
-        ctx.strokeStyle = '#FFB300';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-player.width / 2 + 12, -2);
-        ctx.lineTo(player.width / 2 - 12, -2);
-        ctx.stroke();
-        ctx.restore();
-
-        // 繪製掉落物
-        fallingItems.forEach(item => {
-          ctx.save();
-          ctx.translate(item.x, item.y);
-          ctx.rotate(item.rotation);
-
-          // 如果是當前指定目標餐，加上發光金色光圈提示
-          if (item.kind === 'food' && item.name === targetFood.name) {
-            ctx.beginPath();
-            ctx.arc(0, 0, 24, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(255, 213, 79, 0.55)';
-            ctx.fill();
-            ctx.strokeStyle = '#FF6F00';
-            ctx.lineWidth = 2.5;
-            ctx.stroke();
-          } else if (item.kind === 'hazard') {
-            ctx.beginPath();
-            ctx.arc(0, 0, 22, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(239, 83, 80, 0.2)';
-            ctx.fill();
-          }
-
-          ctx.font = '32px "M PLUS Rounded 1c", "Noto Sans TC", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(item.emoji, 0, 2);
-          ctx.restore();
-        });
-
-        // 繪製粒子特效
-        particles.forEach(p => {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.alpha);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        // 繪製加分漂浮文字
-        floatingTexts.forEach(ft => {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, ft.alpha);
-          ctx.font = '900 15px "M PLUS Rounded 1c", "Noto Sans TC", sans-serif';
-          ctx.textAlign = 'center';
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = 3.5;
-          ctx.strokeText(ft.text, ft.x, ft.y);
-          ctx.fillStyle = ft.color;
-          ctx.fillText(ft.text, ft.x, ft.y);
-          ctx.restore();
-        });
-      }
-
-      // 開始新遊戲
-      function startGame() {
-        isPlaying = true;
-        score = 0;
-        hearts = 3;
-        timeLeft = 45;
-        combo = 0;
-        maxCombo = 0;
-        caughtCounts = {};
-        doublePointsTimer = 0;
-        magnetTimer = 0;
-        fallingItems = [];
-        floatingTexts = [];
-        particles = [];
-        spawnTimer = 0.2;
-
-        pickNewOrder();
-        updateHUD();
-        updateBuffUI();
-
-        startOverlay.classList.add('hidden');
-        gameOverOverlay.classList.add('hidden');
-
-        lastFrameTime = performance.now();
-        if (animationId) cancelAnimationFrame(animationId);
-        animationId = requestAnimationFrame(gameLoop);
-      }
-
-      // 結束遊戲並連動 Google Maps 搜尋按鈕
-      function endGame(titleText, emojiIcon) {
-        isPlaying = false;
-        if (animationId) cancelAnimationFrame(animationId);
-
-        // 找出本局接最多或最後指定的美食
-        let bestFood = targetFood.name;
-        let maxCount = 0;
-        for (const [name, count] of Object.entries(caughtCounts)) {
-          if (count > maxCount) {
-            maxCount = count;
-            bestFood = name;
-          }
-        }
-
-        endTitle.textContent = titleText;
-        endEmoji.textContent = emojiIcon;
-        finalScore.textContent = `${score} 分`;
-        finalCombo.textContent = `${maxCombo} 連擊`;
-        favFoodName.textContent = bestFood;
-
-        // 延續你原本超棒的 Google Maps 導航功能！
-        mapBtn.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bestFood)}`;
-        mapBtn.textContent = `📍 馬上出發吃「${bestFood}」`;
-
-        gameOverOverlay.classList.remove('hidden');
-      }
-
-      // 控制事件：滑鼠、觸控、鍵盤
-      function updatePointerPosition(clientX) {
-        const rect = arenaWrapper.getBoundingClientRect();
-        player.targetX = clientX - rect.left;
-      }
-
-      arenaWrapper.addEventListener('mousemove', e => {
-        if (isPlaying) updatePointerPosition(e.clientX);
-      });
-
-      arenaWrapper.addEventListener('touchstart', e => {
-        if (isPlaying && e.touches.length > 0) {
-          updatePointerPosition(e.touches[0].clientX);
-        }
-      }, { passive: true });
-
-      arenaWrapper.addEventListener('touchmove', e => {
-        if (isPlaying && e.touches.length > 0) {
-          updatePointerPosition(e.touches[0].clientX);
-        }
-      }, { passive: true });
-
-      window.addEventListener('keydown', e => {
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
-      });
-
-      window.addEventListener('keyup', e => {
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
-      });
-
-      startBtn.addEventListener('click', startGame);
-      restartBtn.addEventListener('click', startGame);
-    });
-  </script>
+    </script>
 </body>
 </html>
